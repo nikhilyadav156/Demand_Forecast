@@ -1,0 +1,26 @@
+# Virtual environment
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Raw datasets
+data/raw/*
+
+# Processed datasets
+data/processed/*
+
+# Generated models and results
+artifacts/models/*
+artifacts/results/*
+
+# Environment variables
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/

@@ -95,3 +95,49 @@ def create_time_features(
         )
 
     return features
+
+
+def create_future_features(history, date):
+    """
+    Create features for one future date using only
+    observations available before that date.
+    """
+
+    date = pd.Timestamp(date)
+
+    if date in history.index:
+        raise ValueError("Future date already exists in history.")
+
+    if not history.index.is_monotonic_increasing:
+        raise ValueError("History must be chronologically sorted.")
+
+    values = history.dropna()
+
+    if len(values) < 365:
+        raise ValueError("At least 365 historical values are required.")
+
+    features = {
+        "day_of_week": date.dayofweek,
+        "day_of_month": date.day,
+        "month": date.month,
+        "quarter": date.quarter,
+        "day_of_year": date.dayofyear,
+        "year": date.year,
+        "day_of_year_sin": __import__("numpy").sin(
+            2 * __import__("numpy").pi * date.dayofyear / 365.25
+        ),
+        "day_of_year_cos": __import__("numpy").cos(
+            2 * __import__("numpy").pi * date.dayofyear / 365.25
+        )
+    }
+
+    for lag in [1, 7, 14, 28, 365]:
+        features[f"lag_{lag}"] = values.iloc[-lag]
+
+    for window in [7, 30, 365]:
+        recent = values.iloc[-window:]
+
+        features[f"rolling_mean_{window}"] = recent.mean()
+        features[f"rolling_std_{window}"] = recent.std()
+
+    return pd.DataFrame([features], index=[date])

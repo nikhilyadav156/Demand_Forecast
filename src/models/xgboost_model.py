@@ -14,7 +14,11 @@ def train_xgboost(
     target_column,
     n_estimators=500,
     learning_rate=0.03,
-    max_depth=5
+    max_depth=5,
+    subsample=0.8,
+    colsample_bytree=0.8,
+    min_child_weight=1,
+    reg_lambda=1
 ):
     """
     Train an XGBoost regression model using
@@ -42,11 +46,12 @@ def train_xgboost(
         n_estimators=n_estimators,
         learning_rate=learning_rate,
         max_depth=max_depth,
-        subsample=0.8,
-        colsample_bytree=0.8,
+        subsample=subsample,
+        colsample_bytree=colsample_bytree,
+        min_child_weight=min_child_weight,
+        reg_lambda=reg_lambda,
         objective="reg:squarederror",
         eval_metric="rmse",
-        reg_lambda=1,
         random_state=42,
         n_jobs=-1
     )
@@ -64,8 +69,7 @@ def forecast_xgboost(
     feature_columns
 ):
     """
-    Generate multi-step forecasts recursively
-    using the trained XGBoost model.
+    Generate multi-step forecasts recursively.
     """
 
     if horizon <= 0:
